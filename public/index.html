@@ -395,18 +395,12 @@ function selectPlan(plan){
   document.getElementById('subscribeBtnLabel').textContent=plan==='pro'?'Subscribe — $19/month':'Subscribe — $7/month';
 }
 
-async function redirectToStripe(){
-  const btn=document.getElementById('subscribeBtn'); btn.disabled=true;
-  document.getElementById('subscribeBtnLabel').innerHTML='<span class="spinner"></span> Redirecting…';
-  const priceId=selectedPlan==='pro'?STRIPE_PRICE_PRO:STRIPE_PRICE_STARTER;
-  const successParam=selectedPlan==='pro'?'pro':'starter';
-  try{
-    const stripe=Stripe(STRIPE_KEY), s=getState()||{};
-    await stripe.redirectToCheckout({lineItems:[{price:priceId,quantity:1}],mode:'subscription',customerEmail:s.email||undefined,successUrl:location.href+'?paid='+successParam,cancelUrl:location.href});
-  }catch(e){
-    alert('Stripe not yet configured. Replace STRIPE_KEY, STRIPE_PRICE_STARTER, and STRIPE_PRICE_PRO in the script.');
-    document.getElementById('subscribeBtnLabel').textContent=selectedPlan==='pro'?'Subscribe — $19/month':'Subscribe — $7/month'; btn.disabled=false;
-  }
+function redirectToStripe(){
+  const s=getState()||{};
+  const baseUrl = selectedPlan==='pro' ? LEMON_PRO_URL : LEMON_STARTER_URL;
+  setState({...s, tier: selectedPlan});
+  const url = baseUrl + (s.email ? (baseUrl.includes('?') ? '&' : '?') + 'checkout[email]=' + encodeURIComponent(s.email) : '');
+  window.location.href = url;
 }
 
 // ── VOICE ─────────────────────────────────────────────────────────────
